@@ -28,9 +28,11 @@ pub mod provider_registry;
 pub mod provider_test;
 mod retry;
 pub mod sagemaker_tgi;
+pub mod sap_ai_core;
 pub mod snowflake;
 pub mod testprovider;
 pub mod tetrate;
+
 pub mod toolshim;
 pub mod usage_estimator;
 pub mod utils;

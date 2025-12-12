@@ -1,3 +1,5 @@
+use super::factory::create;
+use crate::model::ModelConfig;
 use anyhow::{anyhow, Result};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -134,6 +136,7 @@ impl PricingCache {
     /// Force refresh pricing data from OpenRouter
     pub async fn refresh(&self) -> Result<()> {
         let pricing = fetch_openrouter_pricing_internal().await?;
+        let sap_pricing = fetch_sap_ai_core_pricing_internal().await;
 
         // Convert to our efficient structure
         let mut structured_pricing: HashMap<String, HashMap<String, PricingInfo>> = HashMap::new();
@@ -157,6 +160,10 @@ impl PricingCache {
                     );
                 }
             }
+        }
+
+        if let Some(pricing) = sap_pricing {
+            structured_pricing.extend(pricing);
         }
 
         let cached_data = CachedPricingData {
@@ -263,6 +270,15 @@ async fn fetch_openrouter_pricing_internal() -> Result<HashMap<String, OpenRoute
     }
 
     Ok(pricing_map)
+}
+
+async fn fetch_sap_ai_core_pricing_internal(
+) -> Option<HashMap<String, HashMap<String, PricingInfo>>> {
+    let temp_model = ModelConfig::new("temp").ok()?;
+    match create("sap_ai_core", temp_model).await {
+        Ok(provider) => provider.get_pricing().await,
+        Err(_) => None,
+    }
 }
 
 /// Initialize pricing cache on startup

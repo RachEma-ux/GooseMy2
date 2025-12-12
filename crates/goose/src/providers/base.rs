@@ -3,6 +3,7 @@ use futures::Stream;
 use serde::{Deserialize, Serialize};
 
 use super::errors::ProviderError;
+use super::pricing::PricingInfo;
 use super::retry::RetryConfig;
 use crate::config::base::ConfigValue;
 use crate::conversation::message::Message;
@@ -13,6 +14,7 @@ use rmcp::model::Tool;
 use utoipa::ToSchema;
 
 use once_cell::sync::Lazy;
+use std::collections::HashMap;
 use std::ops::{Add, AddAssign};
 use std::pin::Pin;
 use std::sync::Mutex;
@@ -529,6 +531,12 @@ pub trait Provider: Send + Sync {
         Err(ProviderError::ExecutionError(
             "OAuth configuration not supported by this provider".to_string(),
         ))
+    }
+
+    /// Get model pricings
+    ///
+    async fn get_pricing(&self) -> Option<HashMap<String, HashMap<String, PricingInfo>>> {
+        None
     }
 }
 
